@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Mono, Fraunces } from "next/font/google";
+import { DM_Mono, Libre_Baskerville } from "next/font/google";
 import "./globals.css";
 
-const display = Fraunces({ subsets: ["latin"], axes: ["SOFT", "WONK", "opsz"], style: ["normal", "italic"], variable: "--font-display" });
+const display = Libre_Baskerville({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-display" });
 const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
