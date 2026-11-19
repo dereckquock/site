@@ -20,6 +20,9 @@ export type GreenOptions = { hrefs: string[]; navigate(href: string): void };
 const INK = "244,231,208";
 const AMBER = "#f0a83c";
 const STROKES_KEY = "dq:strokes";
+const RELIEF_CELL = 8;
+const SLAB_DEPTH = 16;
+const FLAG_HEIGHT = 62;
 /** Index of the Section the visitor last opened, so the Ball can pop back out of that Cup. */
 export const LAST_SECTION_KEY = "dq:last";
 
@@ -71,6 +74,11 @@ export function mountGreen(el: GreenElements, opts: GreenOptions): () => void {
   let raf = 0;
   let navTimer: ReturnType<typeof setTimeout> | undefined;
   const slope: Slope = { h: 0, gx: 0, gy: 0 };
+  // the relief is shaded at low resolution and scaled up, and only refreshed every few frames
+  const relief = document.createElement("canvas");
+  const reliefCtx = relief.getContext("2d")!;
+  let reliefImage = reliefCtx.createImageData(1, 1);
+  let frameNo = 0;
 
   const showStrokes = () => { el.strokes.textContent = `strokes ${strokes}`; };
   showStrokes();
@@ -96,6 +104,10 @@ export function mountGreen(el: GreenElements, opts: GreenOptions): () => void {
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+    relief.width = Math.ceil(W / RELIEF_CELL);
+    relief.height = Math.ceil(H / RELIEF_CELL);
+    reliefImage = reliefCtx.createImageData(relief.width, relief.height);
+    frameNo = 0;
     terrain = createTerrain(pin, W, H);
     terrain.setTime(time);
     greenPath = new Path2D();
@@ -134,21 +146,106 @@ export function mountGreen(el: GreenElements, opts: GreenOptions): () => void {
   }
 
   // ---------- drawing ----------
+  /** Hillshade: slopes facing the top-left light brighten, slopes facing away fall into shadow. */
+  function shadeRelief(t: Terrain) {
+    const data = reliefImage.data;
+    let i = 0;
+    for (let y = 0; y < relief.height; y++) {
+      for (let x = 0; x < relief.width; x++) {
+        t.sample((x + 0.5) * RELIEF_CELL, (y + 0.5) * RELIEF_CELL, slope);
+        const lit = -(slope.gx * 0.6 + slope.gy * 0.8) + slope.h * 0.12;
+        const bright = lit > 0;
+        data[i++] = bright ? 240 : 0;
+        data[i++] = bright ? 255 : 26;
+        data[i++] = bright ? 200 : 12;
+        // capped so labels stay readable on the brightest and darkest slopes
+        data[i++] = Math.min(bright ? 105 : 135, Math.abs(lit) * (bright ? 110 : 150));
+      }
+    }
+    reliefCtx.putImageData(reliefImage, 0, 0);
+  }
+
+  /** A flagstick in each Cup, carrying the Cup's number; the pennant waves and casts a shadow. */
+  function drawFlags() {
+    fx.lineCap = "round";
+    fx.textAlign = "center";
+    fx.textBaseline = "middle";
+    fx.font = '500 11px ui-monospace, "DM Mono", monospace';
+    for (const cup of cups) {
+      const wave = Math.sin(time * 2.6 + cup.index * 1.7);
+      const flutter = Math.sin(time * 4.1 + cup.index) * 2;
+      const top = cup.y - FLAG_HEIGHT;
+      // shadow, falling away from the top-left light
+      fx.strokeStyle = fx.fillStyle = "rgba(3,22,11,.28)";
+      fx.lineWidth = 3;
+      fx.beginPath();
+      fx.moveTo(cup.x, cup.y);
+      fx.lineTo(cup.x + 38, cup.y + 24);
+      fx.stroke();
+      fx.beginPath();
+      fx.moveTo(cup.x + 38, cup.y + 24);
+      fx.lineTo(cup.x + 60 + wave * 2, cup.y + 22);
+      fx.lineTo(cup.x + 29, cup.y + 18);
+      fx.fill();
+      // pole
+      fx.strokeStyle = "rgba(4,19,11,.55)";
+      fx.lineWidth = 4;
+      fx.beginPath();
+      fx.moveTo(cup.x, cup.y);
+      fx.lineTo(cup.x, top);
+      fx.stroke();
+      fx.strokeStyle = `rgb(${INK})`;
+      fx.lineWidth = 2;
+      fx.stroke();
+      // pennant
+      const tipX = cup.x + 34 + wave * 2;
+      const tipY = top + 11 + flutter;
+      fx.fillStyle = AMBER;
+      fx.beginPath();
+      fx.moveTo(cup.x + 1, top);
+      fx.quadraticCurveTo(cup.x + 17, top + 2 - wave * 3, tipX, tipY);
+      fx.quadraticCurveTo(cup.x + 17, top + 20 + wave * 3, cup.x + 1, top + 22);
+      fx.closePath();
+      fx.fill();
+      fx.fillStyle = "#123a24";
+      fx.fillText(String(cup.index + 1), cup.x + 11, top + 11.5 + flutter * 0.2);
+    }
+  }
+
   function drawTerrain(b: Ball) {
     const t = terrain!;
     tx.clearRect(0, 0, W, H);
-    // Rough is the page background; then the fringe and the mown putting surface
+    // Rough is the page background. The Green is a raised slab: cast shadow and side wall first...
     tx.lineJoin = "round";
-    tx.strokeStyle = "rgba(0,0,0,.22)";
-    tx.lineWidth = 46;
-    tx.stroke(greenPath);
-    tx.strokeStyle = "#2f7d4c";
     tx.lineWidth = 34;
+    tx.save();
+    tx.translate(0, SLAB_DEPTH);
+    tx.shadowColor = "rgba(0,0,0,.5)";
+    tx.shadowBlur = 40;
+    tx.shadowOffsetY = 24;
+    tx.fillStyle = tx.strokeStyle = "#113823";
+    tx.fill(greenPath);
+    tx.shadowColor = "transparent";
     tx.stroke(greenPath);
+    tx.restore();
+    // ...then the fringe, bevelled so it catches light from the top-left...
+    tx.strokeStyle = "#2f7d4c";
+    tx.stroke(greenPath);
+    const bevel = tx.createLinearGradient(0, 0, W, H);
+    bevel.addColorStop(0, "rgba(255,255,255,.32)");
+    bevel.addColorStop(0.5, "rgba(255,255,255,0)");
+    bevel.addColorStop(1, "rgba(0,0,0,.28)");
+    tx.strokeStyle = bevel;
+    tx.stroke(greenPath);
+    // ...then the mown putting surface, with the Terrain shaded as relief
     tx.fillStyle = "#3f9a5f";
     tx.fill(greenPath);
+    if (frameNo++ % 4 === 0) shadeRelief(t);
     tx.save();
     tx.clip(greenPath);
+    tx.imageSmoothingEnabled = true;
+    tx.imageSmoothingQuality = "high";
+    tx.drawImage(relief, 0, 0, W, H);
     tx.translate(W / 2, H / 2);
     tx.rotate(-0.55);
     const reach = Math.hypot(W, H);
@@ -204,6 +301,7 @@ export function mountGreen(el: GreenElements, opts: GreenOptions): () => void {
 
   function drawFx(b: Ball, dt: number) {
     fx.clearRect(0, 0, W, H);
+    drawFlags();
     if (b.mode === "aim") {
       const dx = b.x - pointer.x;
       const dy = b.y - pointer.y;
@@ -252,19 +350,20 @@ export function mountGreen(el: GreenElements, opts: GreenOptions): () => void {
       return;
     }
     if (leaving || ballScale <= 0) return;
-    fx.fillStyle = "rgba(4,20,10,.45)";
+    const r = 8 * ballScale;
+    fx.fillStyle = "rgba(3,22,11,.4)";
     fx.beginPath();
-    fx.ellipse(b.x + 4, b.y + 6, 8 * ballScale, 5 * ballScale, 0, 0, Math.PI * 2);
+    fx.ellipse(b.x + 6, b.y + 7, r * 1.15, r * 0.7, 0.5, 0, Math.PI * 2);
     fx.fill();
-    fx.fillStyle = `rgb(${INK})`;
+    // a lit sphere: highlight towards the top-left light, shaded underside
+    const sphere = fx.createRadialGradient(b.x - r * 0.4, b.y - r * 0.45, r * 0.1, b.x, b.y, r);
+    sphere.addColorStop(0, "#ffffff");
+    sphere.addColorStop(0.55, `rgb(${INK})`);
+    sphere.addColorStop(1, "#b9a886");
+    fx.fillStyle = sphere;
     fx.beginPath();
-    fx.arc(b.x, b.y, 8 * ballScale, 0, Math.PI * 2);
+    fx.arc(b.x, b.y, r, 0, Math.PI * 2);
     fx.fill();
-    fx.strokeStyle = "rgba(28,86,54,.35)";
-    fx.lineWidth = 1;
-    fx.beginPath();
-    fx.arc(b.x - 1.5, b.y - 1.5, 4.5 * ballScale, 0.2, 1.9);
-    fx.stroke();
   }
 
   // ---------- leaving for a Section ----------
