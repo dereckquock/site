@@ -21,7 +21,8 @@ export const PORTRAIT_SPOTS: CupSpot[] = [
 
 export const isPortrait = (width: number, height: number) => height > width;
 
-export function cupLayout(width: number, height: number) {
-  const spots = isPortrait(width, height) ? PORTRAIT_SPOTS : LANDSCAPE_SPOTS;
+/** Pass `portrait` (the screen's orientation) when width/height describe the tilted plane, not the screen. */
+export function cupLayout(width: number, height: number, portrait = isPortrait(width, height)) {
+  const spots = portrait ? PORTRAIT_SPOTS : LANDSCAPE_SPOTS;
   return spots.map((s, index) => ({ x: s.x * width, y: s.y * height, index }));
 }

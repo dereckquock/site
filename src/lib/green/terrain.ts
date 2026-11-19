@@ -18,7 +18,7 @@ export type Terrain = {
 
 const SLOPE_SCALE = 300;
 /** The Green is an ellipse (as fractions of the screen) wobbled by a few seeded harmonics. */
-const GREEN = { cx: 0.5, cy: 0.52, rx: 0.47, ry: 0.44, wobble: 0.11 };
+export const GREEN = { cx: 0.5, cy: 0.5, rx: 0.47, ry: 0.42, wobble: 0.11 };
 
 type Bump = { bx: number; by: number; s2: number; a: number; phase: number; speed: number; orbit: number; x: number; y: number };
 
