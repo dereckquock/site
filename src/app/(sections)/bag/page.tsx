@@ -1,20 +1,25 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SectionHead } from "@/components/section-head";
-import { RECS } from "@/content/site";
+import { BAG } from "@/content/site";
 
-export const metadata: Metadata = { title: "Recs" };
+export const metadata: Metadata = { title: "Bag" };
 
-export default function RecsPage() {
+export default function BagPage() {
   return (
     <>
-      <SectionHead id="recs" />
+      <SectionHead id="bag" />
       <div>
-        {RECS.map((list) => (
+        {BAG.map((list) => (
           <section key={list.title} className="row">
             <h2 className="mono" style={{ fontWeight: 400 }}>
-              {list.title}
+              {list.href ? <Link href={list.href}>{list.title} →</Link> : list.title}
             </h2>
-            {list.items.length === 0 ? (
+            {list.href ? (
+              <p>
+                <Link href={list.href}>what i use day to day.</Link>
+              </p>
+            ) : list.items.length === 0 ? (
               <p className="empty">list coming soon.</p>
             ) : (
               <ul className="plain-list">

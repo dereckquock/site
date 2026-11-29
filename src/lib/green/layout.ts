@@ -1,4 +1,4 @@
-/** Where the six Cups sit, as fractions of the screen. `flip` puts the label on the Cup's left. */
+/** Where the five Cups sit, as fractions of the screen. `flip` puts the label on the Cup's left. */
 export type CupSpot = { x: number; y: number; flip: boolean };
 
 export const LANDSCAPE_SPOTS: CupSpot[] = [
@@ -7,16 +7,14 @@ export const LANDSCAPE_SPOTS: CupSpot[] = [
   { x: 0.8, y: 0.55, flip: true },
   { x: 0.57, y: 0.76, flip: false },
   { x: 0.27, y: 0.72, flip: false },
-  { x: 0.46, y: 0.45, flip: false },
 ];
 
 export const PORTRAIT_SPOTS: CupSpot[] = [
   { x: 0.34, y: 0.27, flip: false },
-  { x: 0.64, y: 0.36, flip: true },
-  { x: 0.36, y: 0.46, flip: false },
-  { x: 0.64, y: 0.56, flip: true },
-  { x: 0.36, y: 0.66, flip: false },
-  { x: 0.62, y: 0.76, flip: true },
+  { x: 0.64, y: 0.38, flip: true },
+  { x: 0.36, y: 0.5, flip: false },
+  { x: 0.64, y: 0.62, flip: true },
+  { x: 0.4, y: 0.75, flip: false },
 ];
 
 export const isPortrait = (width: number, height: number) => height > width;

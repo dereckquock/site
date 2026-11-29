@@ -88,10 +88,10 @@ describe("Cups", () => {
     }
   });
 
-  it("gives six Cups, stacked more vertically on portrait screens", () => {
+  it("gives five Cups, stacked more vertically on portrait screens", () => {
     const spread = (cups: { y: number }[], h: number) => (Math.max(...cups.map((c) => c.y)) - Math.min(...cups.map((c) => c.y))) / h;
-    expect(cupLayout(1440, 900)).toHaveLength(6);
-    expect(cupLayout(390, 844).map((c) => c.index)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(cupLayout(1440, 900)).toHaveLength(5);
+    expect(cupLayout(390, 844).map((c) => c.index)).toEqual([0, 1, 2, 3, 4]);
     expect(cupLayout(390, 844).every((c, i, all) => i === 0 || c.y > all[i - 1].y)).toBe(true);
     expect(spread(cupLayout(390, 844), 844)).toBeGreaterThan(0.4);
   });

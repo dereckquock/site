@@ -32,7 +32,7 @@ export default async function PostPage({ params }: Props) {
           <Link href="/writing" className="back">
             ← writing
           </Link>{" "}
-          · {formatPostDate(post.date)} · {post.minutes} min read
+          · {formatPostDate(post.date)}
         </p>
         <h1 className="display" style={{ fontSize: "clamp(38px, 7vw, 68px)" }}>
           {post.title}

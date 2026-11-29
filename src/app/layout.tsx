@@ -8,7 +8,7 @@ const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--
 export const metadata: Metadata = {
   metadataBase: new URL("https://dereckquock.com"),
   title: { default: "Dereck Quock", template: "%s · Dereck Quock" },
-  description: "Dereck Quock builds things that help people. Now, projects, writing, journey, recs and socials.",
+  description: "Dereck Quock builds things that help people. Now, projects, writing, journey, and bag.",
 };
 
 export const viewport: Viewport = { themeColor: "#1c5636" };

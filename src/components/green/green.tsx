@@ -9,7 +9,7 @@ import s from "./green.module.css";
 type Props = { sections: { href: string; title: string }[] };
 
 /**
- * The Green: a tilted putting surface with six Cups. The ground is a canvas on a CSS-3D plane;
+ * The Green: a tilted putting surface with five Cups. The ground is a canvas on a CSS-3D plane;
  * the Ball and flags are drawn upright on a second canvas; each Cup's label is a real link.
  */
 export function Green({ sections }: Props) {

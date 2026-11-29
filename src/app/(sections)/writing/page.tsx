@@ -25,7 +25,7 @@ export default function WritingPage() {
                 )}
               </h2>
               <p>{post.description}</p>
-              <p className="mono tags">{post.externalUrl ? new URL(post.externalUrl).hostname : `${post.minutes} min read`}</p>
+              {post.externalUrl && <p className="mono tags">{new URL(post.externalUrl).hostname}</p>}
             </div>
           </li>
         ))}

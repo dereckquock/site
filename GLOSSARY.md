@@ -15,7 +15,7 @@ The short numbered list of Sections on the Landing Scene, numbered like holes.
 _Avoid_: Menu, navbar
 
 **Section**:
-One of the six destinations reachable from the Scorecard Nav: Now, Projects, Writing, Journey, Recs, Socials.
+One of the five destinations reachable from the Scorecard Nav: Now, Projects, Writing, Journey, and Bag.
 _Avoid_: Page, tab
 
 **Now**:
@@ -25,8 +25,8 @@ The Section about what Dereck is currently building (Lighthouse at Good Quests).
 The Section tracing Dereck's path from Cal Poly through PayPal and Alto to Good Quests.
 _Avoid_: Resume, experience, timeline
 
-**Recs**:
-The Section of personal recommendations: whiskey, golf courses, gear, books.
+**Bag**:
+The Section of what is in Dereck's bag: personal recommendations and things he uses: golf, baby gear, music, coffee, beer, food, and tech (which links to the Uses page).
 
 **Post**:
 A piece of writing in the Writing Section, either hosted on the site or linked externally.
@@ -39,7 +39,7 @@ The living slope field of the Landing Scene, shown as stippled shading and slope
 _Avoid_: Background, map, contours
 
 **Green**:
-The putting surface on the Landing Scene: an organic shape holding all six Cups, where the Ball rolls freely.
+The putting surface on the Landing Scene: an organic shape holding all five Cups, where the Ball rolls freely.
 _Avoid_: Field, board
 
 **Rough**:
