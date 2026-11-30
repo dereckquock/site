@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "CONTEXT7_API_KEY": "ctx7sk-2571ee23-c9f1-47a2-838d-d699b74fc7f9"
+      }
+    },
+    "code-review-graph": {
+      "command": "uvx",
+      "args": ["code-review-graph", "serve"],
+      "type": "stdio"
+    },
+    "fff": {
+      "type": "stdio",
+      "command": "fff-mcp",
+      "args": []
+    },
+    "namecheap": {
+      "type": "http",
+      "url": "https://mcp.namecheap.com/mcp"
+    }
+  }
+}

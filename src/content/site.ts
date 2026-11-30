@@ -119,6 +119,20 @@ export const PROJECTS: Project[] = [
     tech: ['React Native', 'Expo', 'React Navigation', 'Reanimated'],
   },
   {
+    name: 'Leverage OpenAI API for finding info in chat threads in internal Alto platform',
+    group: 'Hackathons',
+    summary:
+      'Used OpenAI API to search chat threads for specific data, summarize things, and provide actions.',
+    tech: ['OpenAI'],
+  },
+  {
+    name: 'Migrate Ruby on Rails backend to GraphQL',
+    group: 'Hackathons',
+    summary:
+      'Spun up a GraphQL server on top of the existing Ruby on Rails Alto backend, then leveraged that GraphQL server for an existing app to show speed of querying data',
+    tech: ['GraphQL'],
+  },
+  {
     name: 'Automatic expense reporting',
     group: 'Hackathons',
     summary:
@@ -166,7 +180,7 @@ export const JOURNEY: { intro: string; stops: Stop[] } = {
       role: 'Senior Software Engineer',
       when: '2021 - 2024',
       story:
-        'My wife works in healthcare, and I wanted to join her in trying to better the lives of others. On the Providers team I focused on React, React Native, TypeScript, and Ruby on Rails.',
+        'My wife works in healthcare, and I wanted to join her in trying to better the lives of others. On the Providers team, multiple Patients teams, and the Platform Engineering team, I focused on React, React Native, TypeScript, and Ruby on Rails.',
     },
     {
       place: 'Good Quests Company',
