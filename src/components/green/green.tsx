@@ -1,10 +1,11 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { mountGreen } from "./engine";
-import s from "./green.module.css";
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef } from 'react';
+
+import { mountGreen } from './engine';
+import s from './green.module.css';
 
 type Props = { sections: { href: string; title: string }[] };
 
@@ -13,52 +14,60 @@ type Props = { sections: { href: string; title: string }[] };
  * the Ball and flags are drawn upright on a second canvas; each Cup's label is a real link.
  */
 export function Green({ sections }: Props) {
-  const router = useRouter();
-  const root = useRef<HTMLDivElement>(null);
-  const hrefs = sections.map((x) => x.href).join(" ");
+	const router = useRouter();
+	const rootRef = useRef<HTMLDivElement>(null);
+	const hrefs = sections.map((x) => x.href).join(' ');
 
-  useEffect(() => {
-    const el = root.current!;
-    const find = <T extends HTMLElement>(name: string) => el.querySelector<T>(`[data-green="${name}"]`)!;
-    return mountGreen(
-      {
-        root: el,
-        plane: find("plane"),
-        terrain: find<HTMLCanvasElement>("terrain"),
-        fx: find<HTMLCanvasElement>("fx"),
-        labels: [...el.querySelectorAll<HTMLElement>('[data-green="label"]')],
-        strokes: find("strokes"),
-        pin: find("pin"),
-        reveal: find("reveal"),
-      },
-      { hrefs: hrefs.split(" "), navigate: (href) => router.push(href) },
-    );
-  }, [router, hrefs]);
+	useEffect(() => {
+		const el = rootRef.current!;
+		const find = <T extends HTMLElement>(name: string) =>
+			el.querySelector<T>(`[data-green="${name}"]`)!;
+		return mountGreen(
+			{
+				fx: find<HTMLCanvasElement>('fx'),
+				labels: [...el.querySelectorAll<HTMLElement>('[data-green="label"]')],
+				pin: find('pin'),
+				plane: find('plane'),
+				reveal: find('reveal'),
+				root: el,
+				strokes: find('strokes'),
+				terrain: find<HTMLCanvasElement>('terrain'),
+			},
+			{ hrefs: hrefs.split(' '), navigate: (href) => router.push(href) },
+		);
+	}, [router, hrefs]);
 
-  return (
-    <div ref={root} className={s.green}>
-      <div data-green="plane" className={s.plane} aria-hidden="true">
-        <canvas data-green="terrain" className={s.terrain} />
-      </div>
-      <div className={s.haze} aria-hidden="true" />
-      <nav aria-label="Sections">
-        <ol className={s.cups}>
-          {sections.map((section, i) => (
-            <li key={section.href} data-green="label" className={s.spot}>
-              <Link href={section.href} data-cup={i} className={s.link} draggable={false}>
-                {section.title}
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      <canvas data-green="fx" className={s.fx} aria-hidden="true" />
-      <p data-green="strokes" className={`${s.meta} ${s.strokes}`}>
-        strokes 0
-      </p>
-      <p data-green="pin" className={`${s.meta} ${s.pin}`} />
-      <p className={`${s.meta} ${s.hint}`}>drag the ball back and let go · sink a cup to go there</p>
-      <div data-green="reveal" className={s.reveal} aria-hidden="true" />
-    </div>
-  );
+	return (
+		<div className={s.green} ref={rootRef}>
+			<div aria-hidden="true" className={s.plane} data-green="plane">
+				<canvas className={s.terrain} data-green="terrain" />
+			</div>
+			<div aria-hidden="true" className={s.haze} />
+			<nav aria-label="Sections">
+				<ol className={s.cups}>
+					{sections.map((section, i) => (
+						<li className={s.spot} data-green="label" key={section.href}>
+							<Link
+								className={s.link}
+								data-cup={i}
+								draggable={false}
+								href={section.href}
+							>
+								{section.title}
+							</Link>
+						</li>
+					))}
+				</ol>
+			</nav>
+			<canvas aria-hidden="true" className={s.fx} data-green="fx" />
+			<p className={`${s.meta} ${s.strokes}`} data-green="strokes">
+				strokes 0
+			</p>
+			<p className={`${s.meta} ${s.pin}`} data-green="pin" />
+			<p className={`${s.meta} ${s.hint}`}>
+				drag the ball back and let go · sink a cup to go there
+			</p>
+			<div aria-hidden="true" className={s.reveal} data-green="reveal" />
+		</div>
+	);
 }

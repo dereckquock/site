@@ -1,22 +1,32 @@
-import type { Metadata, Viewport } from "next";
-import { DM_Mono, Libre_Baskerville } from "next/font/google";
-import "./globals.css";
+import { type Metadata, type Viewport } from 'next';
+import { DM_Mono, Libre_Baskerville } from 'next/font/google';
 
-const display = Libre_Baskerville({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-display" });
-const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
+import './globals.css';
+
+const display = Libre_Baskerville({
+	style: ['normal', 'italic'],
+	subsets: ['latin'],
+	variable: '--font-display',
+});
+const mono = DM_Mono({
+	subsets: ['latin'],
+	variable: '--font-mono',
+	weight: ['400', '500'],
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://dereckquock.com"),
-  title: { default: "Dereck Quock", template: "%s · Dereck Quock" },
-  description: "Dereck Quock builds things that help people. Now, projects, writing, journey, and bag.",
+	description:
+		'Dereck Quock builds things that help people. Now, projects, writing, journey, and bag.',
+	metadataBase: new URL('https://dereckquock.com'),
+	title: { default: 'Dereck Quock', template: '%s · Dereck Quock' },
 };
 
-export const viewport: Viewport = { themeColor: "#1c5636" };
+export const viewport: Viewport = { themeColor: '#1c5636' };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  return (
-    <html lang="en" className={`${display.variable} ${mono.variable}`}>
-      <body>{children}</body>
-    </html>
-  );
+export default function RootLayout({ children }: LayoutProps<'/'>) {
+	return (
+		<html className={`${display.variable} ${mono.variable}`} lang="en">
+			<body>{children}</body>
+		</html>
+	);
 }

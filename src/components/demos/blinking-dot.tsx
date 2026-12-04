@@ -1,5 +1,5 @@
-import s from "./demos.module.css";
+import s from './demos.module.css';
 
 export function BlinkingDot() {
-  return <div className={s.blinkingDot} />;
+	return <div className={s.blinkingDot} />;
 }
