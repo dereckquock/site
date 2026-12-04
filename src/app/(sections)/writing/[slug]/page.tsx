@@ -6,13 +6,20 @@ import { RememberSection } from '@/components/remember-section';
 import { hostedPosts } from '@/content/posts';
 import { SECTIONS } from '@/content/site';
 import { formatPostDate } from '@/lib/format';
+import { pageMetadata, SITE } from '@/lib/seo';
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const { slug } = await params;
 	const post = hostedPosts().find((p) => p.slug === slug);
-	return post ? { description: post.description, title: post.title } : {};
+	if (!post) return {};
+	return pageMetadata({
+		article: { publishedTime: post.date },
+		description: post.description,
+		path: `/writing/${post.slug}`,
+		title: post.title,
+	});
 }
 
 export function generateStaticParams() {
@@ -27,6 +34,11 @@ export default async function PostPage({ params }: Props) {
 
 	return (
 		<article>
+			<script
+				// JSON-LD for search engines; content is our own static data.
+				dangerouslySetInnerHTML={{ __html: jsonLd(post) }}
+				type="application/ld+json"
+			/>
 			<header className="section-head">
 				<RememberSection
 					index={SECTIONS.findIndex((s) => s.id === 'writing')}
@@ -47,4 +59,23 @@ export default async function PostPage({ params }: Props) {
 			</div>
 		</article>
 	);
+}
+
+function jsonLd(post: {
+	date: string;
+	description: string;
+	slug: string;
+	title: string;
+}) {
+	const url = `${SITE.url}/writing/${post.slug}`;
+	return JSON.stringify({
+		'@context': 'https://schema.org',
+		'@type': 'BlogPosting',
+		author: { '@type': 'Person', name: SITE.name, url: SITE.url },
+		datePublished: post.date,
+		description: post.description,
+		headline: post.title,
+		mainEntityOfPage: url,
+		url,
+	}).replace(/</g, '\\u003c');
 }

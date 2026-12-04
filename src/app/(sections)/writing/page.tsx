@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { SectionHead } from '@/components/section-head';
 import { POSTS } from '@/content/posts';
 import { formatPostDate } from '@/lib/format';
+import { sectionMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'Writing' };
+export const metadata: Metadata = sectionMetadata('writing');
 
 export default function WritingPage() {
 	return (

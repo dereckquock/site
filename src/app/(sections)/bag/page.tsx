@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { PlacesMap } from '@/components/places-map';
 import { SectionHead } from '@/components/section-head';
 import { BAG } from '@/content/site';
+import { sectionMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'Bag' };
+export const metadata: Metadata = sectionMetadata('bag');
 
 export default function BagPage() {
 	return (

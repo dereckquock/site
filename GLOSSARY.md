@@ -1,4 +1,4 @@
-# dereckquock.com
+# dereck.here
 
 Dereck's personal home on the web: who he is, what he's building, and what he writes. The Landing Scene is a putting green you play; the rest of the site is not golf-themed.
 

@@ -2,8 +2,9 @@ import { type Metadata } from 'next';
 
 import { SectionHead } from '@/components/section-head';
 import { NOW } from '@/content/site';
+import { sectionMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'Now' };
+export const metadata: Metadata = sectionMetadata('now');
 
 export default function NowPage() {
 	return (

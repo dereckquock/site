@@ -7,8 +7,9 @@ import rickie from '@/assets/rickie.jpg';
 import us from '@/assets/us.jpg';
 import { SectionHead } from '@/components/section-head';
 import { JOURNEY } from '@/content/site';
+import { sectionMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'Journey' };
+export const metadata: Metadata = sectionMetadata('journey');
 
 const PHOTOS = [
 	{ alt: 'My wife and dog', caption: 'we love the outdoors', src: us },

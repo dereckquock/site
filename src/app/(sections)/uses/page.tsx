@@ -2,12 +2,14 @@ import { type Metadata } from 'next';
 import Link from 'next/link';
 
 import { SectionHead } from '@/components/section-head';
-import { USES } from '@/content/site';
+import { USES, USES_DESCRIPTION } from '@/content/site';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-	description: 'The tech I use day to day.',
+export const metadata: Metadata = pageMetadata({
+	description: USES_DESCRIPTION,
+	path: '/uses',
 	title: 'Uses',
-};
+});
 
 export default function UsesPage() {
 	return (

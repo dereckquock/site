@@ -5,6 +5,8 @@
 
 export type Section = {
 	blurb: string;
+	/** Search and share description: a full sentence, unlike the blurb. */
+	description: string;
 	href: `/${SectionId}`;
 	id: SectionId;
 	title: string;
@@ -15,30 +17,40 @@ export type SectionId = 'bag' | 'journey' | 'now' | 'projects' | 'writing';
 export const SECTIONS: Section[] = [
 	{
 		blurb: "what i'm building these days",
+		description:
+			'What Dereck Quock is building right now: Lighthouse, an AI daily guidance app, at Good Quests Company.',
 		href: '/now',
 		id: 'now',
 		title: 'now',
 	},
 	{
 		blurb: "things i've built to help people",
+		description:
+			'Apps and tools Dereck Quock has built to help people, and the tech behind each one.',
 		href: '/projects',
 		id: 'projects',
 		title: 'projects',
 	},
 	{
 		blurb: 'notes on dev, life, and keeping things simple',
+		description:
+			"Dereck Quock's notes on React, React Native, CSS, and keeping things simple.",
 		href: '/writing',
 		id: 'writing',
 		title: 'writing',
 	},
 	{
 		blurb: 'how i got here',
+		description:
+			'How Dereck Quock got here, from Cal Poly to Facebook, PayPal, Alto Pharmacy, and Good Quests Company.',
 		href: '/journey',
 		id: 'journey',
 		title: 'journey',
 	},
 	{
 		blurb: 'things i keep around',
+		description:
+			'Things Dereck Quock keeps around: golf clubs, baby gear, coffee, beer, food, and tech.',
 		href: '/bag',
 		id: 'bag',
 		title: 'bag',
@@ -615,6 +627,10 @@ export const BAG: BagList[] = [
 ];
 
 /** The /uses page, after Wes Bos and Kent C. Dodds: what I work with, grouped by kind. */
+/** The /uses page's blurb, also its search description. */
+export const USES_DESCRIPTION =
+	'The tech Dereck Quock uses day to day: editor, terminal, apps, hardware, and AI tooling.';
+
 export const USES: { items: BagItem[]; title: string }[] = [
 	{
 		items: [

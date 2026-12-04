@@ -2,8 +2,9 @@ import { type Metadata } from 'next';
 
 import { SectionHead } from '@/components/section-head';
 import { PROJECTS } from '@/content/site';
+import { sectionMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'Projects' };
+export const metadata: Metadata = sectionMetadata('projects');
 
 export default function ProjectsPage() {
 	const groups = [...new Set(PROJECTS.map((p) => p.group))];

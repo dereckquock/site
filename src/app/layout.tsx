@@ -1,6 +1,8 @@
 import { type Metadata, type Viewport } from 'next';
 import { DM_Mono, Libre_Baskerville } from 'next/font/google';
 
+import { SITE } from '@/lib/seo';
+
 import './globals.css';
 
 const display = Libre_Baskerville({
@@ -15,10 +17,24 @@ const mono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-	description:
-		'Dereck Quock builds things that help people. Now, projects, writing, journey, and bag.',
-	metadataBase: new URL('https://dereckquock.com'),
-	title: { default: 'Dereck Quock', template: '%s · Dereck Quock' },
+	applicationName: SITE.name,
+	authors: [{ name: SITE.name, url: SITE.url }],
+	creator: SITE.name,
+	description: SITE.description,
+	metadataBase: new URL(SITE.url),
+	openGraph: {
+		description: SITE.description,
+		locale: SITE.locale,
+		siteName: SITE.name,
+		title: SITE.name,
+		type: 'website',
+	},
+	title: { default: SITE.name, template: `%s · ${SITE.name}` },
+	twitter: {
+		card: 'summary_large_image',
+		creator: SITE.xHandle,
+		site: SITE.xHandle,
+	},
 };
 
 export const viewport: Viewport = { themeColor: '#1c5636' };
