@@ -26,7 +26,15 @@ export default function UsesPage() {
               <ul className="plain-list">
                 {group.items.map((item) => (
                   <li key={item.name}>
-                    <h3>{item.href ? <a href={item.href}>{item.name}</a> : item.name}</h3>
+                    <h3>
+                      {item.href ? (
+                        <a href={item.href} target="_blank" rel="noreferrer">
+                          {item.name}
+                        </a>
+                      ) : (
+                        item.name
+                      )}
+                    </h3>
                     {item.note && <p>{item.note}</p>}
                   </li>
                 ))}

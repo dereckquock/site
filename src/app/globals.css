@@ -181,6 +181,12 @@ a {
   margin: 0;
   padding: 0;
 }
+.plain-list li + li {
+  margin-top: 18px;
+}
+.plain-list li p {
+  margin-top: 2px;
+}
 .row {
   display: grid;
   grid-template-columns: 7.5rem 1fr;
@@ -365,5 +371,31 @@ a {
   }
   .big-links a {
     transition: none;
+  }
+}
+
+.places-map {
+  height: 22rem;
+  margin-top: 16px;
+  border: 1px solid var(--rule);
+}
+.map-pin {
+  background: var(--amber-deep);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--amber-deep);
+}
+.spot-list {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.row > .row-wide {
+  grid-column: 2;
+}
+@media (max-width: 560px) {
+  .row > .row-wide {
+    grid-column: 1;
   }
 }
