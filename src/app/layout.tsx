@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/next';
 import { type Metadata, type Viewport } from 'next';
 import { DM_Mono, Libre_Baskerville } from 'next/font/google';
 
@@ -42,7 +43,10 @@ export const viewport: Viewport = { themeColor: '#1c5636' };
 export default function RootLayout({ children }: LayoutProps<'/'>) {
 	return (
 		<html className={`${display.variable} ${mono.variable}`} lang="en">
-			<body>{children}</body>
+			<body>
+				{children}
+				<Analytics />
+			</body>
 		</html>
 	);
 }
