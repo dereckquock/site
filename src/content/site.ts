@@ -101,6 +101,114 @@ export const PROJECTS: Project[] = [
 		],
 	},
 	{
+		group: 'Now',
+		href: 'https://www.seedling.so/',
+		name: 'Seedling',
+		summary:
+			'A multi-tenant prayer platform for churches and communities, as a web app and PWA, with AI-assisted prayer and prayer request management, AI prayer guidance, testimonies, and insights.',
+		tech: [
+			'Next.js',
+			'React',
+			'TypeScript',
+			'Tailwind CSS',
+			'React Query',
+			'Supabase',
+			'Stripe',
+			'Anthropic',
+			'OpenAI',
+			'GrowthBook',
+			'Sentry',
+			'Vitest',
+			'Playwright',
+		],
+	},
+	{
+		group: 'Alto · Patients Team',
+		name: 'Design system rebuild',
+		summary:
+			'Rebuilt and rearchitected design system components for the Patient app, moving off legacy components to better React conventions.',
+		tech: ['React Native', 'TypeScript'],
+	},
+	{
+		group: 'Alto · Patients Team',
+		name: 'Prescription checkout and delivery details redesign',
+		summary:
+			'Redesigned the prescription checkout flow and the delivery details page, rearchitecting them around React Query to make the app faster.',
+		tech: ['React Native', 'TypeScript', 'React Query'],
+	},
+	{
+		group: 'Alto · Patients Team',
+		name: 'Legacy screen migration to React Query',
+		summary:
+			'Migrated legacy screens and flows to React Query for data fetching and modern React conventions. It improved app performance and made the codebase far less frustrating to work in.',
+		tech: ['React Query', 'TypeScript'],
+	},
+	{
+		group: 'Alto · Patients Team',
+		name: 'Error boundaries and error handling',
+		summary:
+			'Added Error Boundaries and better error handling across the app, which improved the user experience and observability.',
+		tech: ['React', 'TypeScript'],
+	},
+	{
+		group: 'Alto · Frontend Platform Team',
+		name: 'Developer experience and internal tooling',
+		summary:
+			'Improved developer experience with internal tooling, CI improvements, and custom ESLint rules, and explored newer tooling for the team.',
+		tech: ['ESLint', 'TypeScript', 'CI'],
+	},
+	{
+		group: 'Alto · Frontend Platform Team',
+		name: 'Legacy migrations and performance fixes',
+		summary:
+			'Migrated legacy code and fixed the performance problems caused by it and by piles of tech debt.',
+		tech: ['React', 'TypeScript'],
+	},
+	{
+		group: 'Alto · Infra Team',
+		name: 'Infra environments manager',
+		summary:
+			'Rebuilt the tool that manages deployments for every team’s projects. Developers see the status of each deploy and each service within it, so it works like a basic Vercel. Built so infra engineers without much frontend experience could contribute features easily, and used it to push the company toward Next.js, React Query, and Radix UI.',
+		tech: ['Next.js', 'React Query', 'Radix UI', 'TypeScript'],
+	},
+	{
+		group: 'Alto · Patients Activation Team',
+		name: 'Patient activation',
+		summary:
+			'Worked on projects to grow the user base, get patients using the app more, and convert more of them, along with a lot of refactoring and tech debt cleanup.',
+		tech: ['React', 'React Native', 'TypeScript', 'React Query'],
+	},
+	{
+		group: 'Alto · Providers Team',
+		name: 'Alto Connect multi-clinic organizations',
+		summary:
+			'Helped lead the Alto Connect app, which providers use to manage their clinic, patients, and prescriptions. Built a large, complex feature supporting multi-clinic organizations with parent-child relationships.',
+		tech: ['React', 'TypeScript', 'Ruby on Rails'],
+	},
+	{
+		group: 'Alto · Providers Team',
+		href: '/writing/react-query',
+		name: 'Alto Connect web rebuild',
+		summary:
+			'With one other engineer, reverse-engineered the undocumented web app and rebuilt it from scratch in three months, cutting latency from 4-6 minutes to 215ms. That meant working out every feature by hand, adding new backend endpoints, building design system components, and adopting React Query and Next.js conventions.',
+		tech: ['Next.js', 'React Query', 'TypeScript', 'Ruby on Rails'],
+	},
+	{
+		group: 'Alto · Providers Team',
+		href: '/writing/react-query',
+		name: 'React Query adoption',
+		summary:
+			'Pushed React Query adoption and got buy-in from stakeholders and leaders on every team, which started its rollout across the company. My blog post on it passed 3,800 views in 8 months, the most-read post at the time.',
+		tech: ['React Query'],
+	},
+	{
+		group: 'Alto · Providers Team',
+		name: 'PR previews',
+		summary:
+			'Added PR previews so developers get a preview build of their changes to share and test.',
+		tech: ['CI'],
+	},
+	{
 		group: 'Personal',
 		href: 'https://keepers.vercel.app/',
 		name: 'Fantasy Football Helper',
@@ -456,6 +564,7 @@ export const BEER_SPOTS: MapSpot[] = [
 
 // TODO(dereck): notes are factual role labels. Swap in your own opinions where you have them.
 export const BAG: BagList[] = [
+	{ href: '/uses', items: [], title: 'tech' },
 	{
 		items: [
 			{ name: 'Callaway Elyte driver', note: 'driver' },
@@ -623,7 +732,6 @@ export const BAG: BagList[] = [
 		],
 		title: 'what i cook',
 	},
-	{ href: '/uses', items: [], title: 'tech' },
 ];
 
 /** The /uses page, after Wes Bos and Kent C. Dodds: what I work with, grouped by kind. */
