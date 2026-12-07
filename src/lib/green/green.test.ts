@@ -11,6 +11,7 @@ import { cupLayout } from './layout';
 import { pinSheetId } from './pin-sheet';
 import { seededRandom } from './rng';
 import { createTerrain } from './terrain';
+import { tiltFromOrientation } from './tilt';
 
 const flat = (inGreen = true, gx = 0): Surface => ({
 	height: 1000,
@@ -227,5 +228,67 @@ describe('Break', () => {
 		};
 		for (let i = 0; i < 300; i++) stepBall(ball, 1 / 60, world);
 		expect([ball.x, ball.y]).toEqual([500, 500]);
+	});
+});
+
+describe('Tilt', () => {
+	const level = { beta: 40, gamma: 0 };
+	const read = (beta: number, gamma: number, angle = 0) =>
+		tiltFromOrientation(beta, gamma, level, angle, { x: 0, y: 0 });
+
+	it('is still when the phone is held as it was when tilt started', () => {
+		expect(read(40, 0)).toEqual({ x: 0, y: 0 });
+		expect(read(40.5, -0.5)).toEqual({ x: 0, y: 0 }); // hand wobble
+	});
+
+	it('rolls right when the right edge dips and down when the top comes up', () => {
+		const right = read(40, 15);
+		expect(right.x).toBeGreaterThan(0.4);
+		expect(right.y).toBe(0);
+		const down = read(55, 0);
+		expect(down.y).toBeGreaterThan(0.4);
+		expect(read(25, 0).y).toBeLessThan(-0.4);
+	});
+
+	it('caps a steep tilt at full strength', () => {
+		expect(read(40, 80).x).toBeCloseTo(1);
+	});
+
+	it('keeps screen directions right when the screen is turned to landscape', () => {
+		// screen turned 90°: the phone's top is on the screen's left, so raising it rolls right
+		const p = read(55, 0, 90);
+		expect(p.x).toBeGreaterThan(0.4);
+		expect(Math.abs(p.y)).toBeLessThan(1e-9);
+	});
+
+	it('rolls the Ball the way the phone tips, into a Cup', () => {
+		const ball = createBall(500, 500, false);
+		const world = {
+			cups: [{ index: 2, x: 800, y: 500 }],
+			follows: false,
+			pointer: { x: 0, y: 0 },
+			surface: flat(),
+			tilt: { x: 0.5, y: 0 },
+		};
+		let sunk = null;
+		for (let i = 0; i < 600 && !sunk; i++) sunk = stepBall(ball, 1 / 60, world);
+		expect(sunk?.index).toBe(2);
+	});
+
+	it('keeps rolling instead of coming to rest, and goes back to rest when tilt stops', () => {
+		const ball = createBall(500, 500, false);
+		const world = {
+			cups: [],
+			follows: false,
+			pointer: { x: 0, y: 0 },
+			surface: flat(),
+			tilt: { x: 0, y: 0.3 } as null | { x: number; y: number },
+		};
+		for (let i = 0; i < 60; i++) stepBall(ball, 1 / 60, world);
+		expect(ball.mode).toBe('tilt');
+		expect(ball.y).toBeGreaterThan(520);
+		world.tilt = null;
+		stepBall(ball, 1 / 60, world);
+		expect(ball.mode).toBe('rest');
 	});
 });

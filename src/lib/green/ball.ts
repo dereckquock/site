@@ -14,9 +14,10 @@ export type Ball = {
  * aim:    held still while the visitor drags back
  * putt:   rolling freely after release
  * rest:   stopped; resumes following shortly if this device follows
+ * tilt:   rolled by tilting the phone; never comes to rest
  * sunk:   in a Cup; the caller takes over
  */
-export type BallMode = 'aim' | 'follow' | 'putt' | 'rest' | 'sunk';
+export type BallMode = 'aim' | 'follow' | 'putt' | 'rest' | 'sunk' | 'tilt';
 export type Cup = Point & { index: number };
 export type Point = { x: number; y: number };
 
@@ -33,6 +34,11 @@ export type World = {
 	follows: boolean;
 	pointer: Point;
 	surface: Surface;
+	/**
+	 * How the phone is tilted, on the plane: each axis -1..1 (roughly the sine of the tilt),
+	 * pointing the way the Ball should roll. Set only while tilt control is on.
+	 */
+	tilt?: null | Point;
 };
 
 const GRAB_RADIUS = 70;
@@ -52,6 +58,11 @@ const CUP_RADIUS = 15;
 const CUP_MAX_SPEED = 700;
 const REST_BEFORE_FOLLOW = 0.9;
 const EDGE = 8;
+/** Acceleration from a full tilt, px/s². */
+const TILT_GRAVITY = 1900;
+/** The Green's slopes still bend the Ball under tilt, but gently enough that the phone wins. */
+const TILT_BREAK = 380;
+const TILT_FRICTION = 1.8;
 const BOUNCE = 0.6;
 
 const slope: Slope = { gx: 0, gy: 0, h: 0 };
@@ -109,7 +120,10 @@ export function startAim(ball: Ball, pointer: Point): boolean {
 /** Advances the Ball by dt seconds. Returns the Cup it sank in, if any. */
 export function stepBall(ball: Ball, dt: number, world: World): Cup | null {
 	const { surface } = world;
-	if (ball.mode === 'aim' || ball.mode === 'sunk') return null;
+	if (ball.mode === 'sunk') return null;
+	if (world.tilt) ball.mode = 'tilt';
+	else if (ball.mode === 'tilt') ball.mode = 'rest';
+	if (ball.mode === 'aim') return null;
 	if (ball.mode === 'rest') {
 		ball.restTime += dt;
 		if (world.follows && ball.restTime > REST_BEFORE_FOLLOW)
@@ -130,8 +144,10 @@ export function stepBall(ball: Ball, dt: number, world: World): Cup | null {
 				slope.gy * FOLLOW_BREAK) *
 			dt;
 	} else {
-		let ax = -slope.gx * ROLL_BREAK;
-		let ay = -slope.gy * ROLL_BREAK;
+		const tilt = ball.mode === 'tilt' ? world.tilt : null;
+		const brk = tilt ? TILT_BREAK : ROLL_BREAK;
+		let ax = -slope.gx * brk + (tilt ? tilt.x * TILT_GRAVITY : 0);
+		let ay = -slope.gy * brk + (tilt ? tilt.y * TILT_GRAVITY : 0);
 		ball.immune = Math.max(0, ball.immune - dt);
 		if (ball.immune === 0) {
 			const speed = Math.hypot(ball.vx, ball.vy);
@@ -151,11 +167,15 @@ export function stepBall(ball: Ball, dt: number, world: World): Cup | null {
 		ball.vx += ax * dt;
 		ball.vy += ay * dt;
 		const friction = Math.exp(
-			-(surface.inGreen(ball.x, ball.y) ? GREEN_FRICTION : ROUGH_FRICTION) * dt,
+			-(surface.inGreen(ball.x, ball.y)
+				? tilt
+					? TILT_FRICTION
+					: GREEN_FRICTION
+				: ROUGH_FRICTION) * dt,
 		);
 		ball.vx *= friction;
 		ball.vy *= friction;
-		if (Math.hypot(ball.vx, ball.vy) < STOP_SPEED) {
+		if (!tilt && Math.hypot(ball.vx, ball.vy) < STOP_SPEED) {
 			ball.vx = ball.vy = 0;
 			ball.mode = 'rest';
 			ball.restTime = 0;

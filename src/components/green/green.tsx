@@ -25,6 +25,7 @@ export function Green({ sections }: Props) {
 		return mountGreen(
 			{
 				fx: find<HTMLCanvasElement>('fx'),
+				hint: find('hint'),
 				labels: [...el.querySelectorAll<HTMLElement>('[data-green="label"]')],
 				pin: find('pin'),
 				plane: find('plane'),
@@ -32,6 +33,7 @@ export function Green({ sections }: Props) {
 				root: el,
 				strokes: find('strokes'),
 				terrain: find<HTMLCanvasElement>('terrain'),
+				tilt: find<HTMLButtonElement>('tilt'),
 			},
 			{ hrefs: hrefs.split(' '), navigate: (href) => router.push(href) },
 		);
@@ -64,7 +66,10 @@ export function Green({ sections }: Props) {
 				strokes 0
 			</p>
 			<p className={`${s.meta} ${s.pin}`} data-green="pin" />
-			<p className={`${s.meta} ${s.hint}`}>
+			<button className={s.tilt} data-green="tilt" hidden type="button">
+				tap to steer by tilting your phone
+			</button>
+			<p className={`${s.meta} ${s.hint}`} data-green="hint">
 				drag the ball back and let go · sink a cup to go there
 			</p>
 			<div aria-hidden="true" className={s.reveal} data-green="reveal" />

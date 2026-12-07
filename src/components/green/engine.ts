@@ -18,10 +18,13 @@ import {
 	type Slope,
 	type Terrain,
 } from '@/lib/green/terrain';
+import { type Level, tiltFromOrientation } from '@/lib/green/tilt';
 
 export type GreenElements = {
 	/** Screen-space canvas for things that stand up: the Ball, flags, the aim line, the Tracer. */
 	fx: HTMLCanvasElement;
+	/** The how-to line; reworded once tilt control takes over. */
+	hint: HTMLElement;
 	/** The label of each Cup, in Section order; positioned here over its Cup. */
 	labels: HTMLElement[];
 	pin: HTMLElement;
@@ -32,6 +35,8 @@ export type GreenElements = {
 	strokes: HTMLElement;
 	/** Ground canvas, inside the plane, drawn in plane coordinates. */
 	terrain: HTMLCanvasElement;
+	/** Asks for motion access (iOS only shows its prompt after a tap). Hidden unless needed. */
+	tilt: HTMLButtonElement;
 };
 
 export type GreenOptions = { hrefs: string[]; navigate(href: string): void };
@@ -44,6 +49,11 @@ const SLAB_DEPTH = 18;
 const FLAG_HEIGHT = 66;
 const CUP_RADIUS = 15;
 const BALL_RADIUS = 8;
+const TILT_HINT = 'tilt your phone to roll the ball · sink a cup to go there';
+/** How quickly the Ball's sense of the tilt catches up with the phone, per second. */
+const TILT_RESPONSE = 14;
+/** iOS needs a tap to grant motion access; if no reading arrives this soon, offer the button. */
+const TILT_PROBE_MS = 600;
 /** Keeps the ground canvas affordable on large, dense screens. */
 const MAX_GROUND_PIXELS = 6_500_000;
 /** Index of the Section the visitor last opened, so the Ball can pop back out of that Cup. */
@@ -114,6 +124,11 @@ export function mountGreen(el: GreenElements, opts: GreenOptions): () => void {
 	/** Pointer on the plane (for physics) and on screen (for drawing). */
 	const pointer: Point = { x: 0, y: 0 };
 	const pointerScreen: Point = { x: 0, y: 0 };
+	/** Tilt control: off (null) until the phone reports its orientation. Smoothed towards `tiltTarget`. */
+	let tilt: null | Point = null;
+	const tiltTarget: Point = { x: 0, y: 0 };
+	let level: Level | null = null;
+	let tiltProbe: ReturnType<typeof setTimeout> | undefined;
 	let strokes = Number(store.get(STROKES_KEY)) || 0;
 	let justPutt = false;
 	let leaving = false;
@@ -616,7 +631,7 @@ export function mountGreen(el: GreenElements, opts: GreenOptions): () => void {
 	const onDown = (e: PointerEvent) => {
 		onMove(e);
 		justPutt = false;
-		if (!ball || leaving || e.button !== 0) return;
+		if (!ball || leaving || tilt || e.button !== 0) return;
 		// links are fair game: the Ball often sits on top of a Section label
 		if (startAim(ball, pointer) && e.pointerType !== 'mouse')
 			e.preventDefault();
@@ -645,6 +660,58 @@ export function mountGreen(el: GreenElements, opts: GreenOptions): () => void {
 		go(index, e.detail === 0 ? cupOnScreen(cups[index]) : { ...pointerScreen });
 	};
 
+	// ---------- tilt (phones) ----------
+	const screenAngle = () =>
+		screen.orientation?.angle ??
+		(window as { orientation?: number }).orientation ??
+		0;
+	const onOrientation = (e: DeviceOrientationEvent) => {
+		if (e.beta === null || e.gamma === null) return;
+		// whatever way the phone is held when tilt starts (or the screen turns) counts as level
+		level ??= { beta: e.beta, gamma: e.gamma };
+		tiltFromOrientation(e.beta, e.gamma, level, screenAngle(), tiltTarget);
+		if (!tilt) {
+			tilt = { ...tiltTarget };
+			clearTimeout(tiltProbe);
+			el.tilt.hidden = true;
+			el.hint.textContent = TILT_HINT;
+			el.strokes.hidden = true;
+			if (ball?.mode === 'aim') ball.mode = 'rest';
+		}
+	};
+	const relevel = () => {
+		level = null;
+	};
+	const askForTilt = () => {
+		const Orientation = DeviceOrientationEvent as unknown as {
+			requestPermission?: () => Promise<'denied' | 'granted'>;
+		};
+		Orientation.requestPermission?.()
+			.then((state) => {
+				if (state !== 'granted') el.tilt.hidden = true;
+			})
+			.catch(() => {
+				el.tilt.hidden = true;
+			});
+	};
+	const canTilt =
+		typeof DeviceOrientationEvent !== 'undefined' &&
+		matchMedia('(pointer: coarse)').matches;
+	if (canTilt) {
+		// Android (and iOS once granted for this page) just starts sending readings; iOS asks first
+		window.addEventListener('deviceorientation', onOrientation);
+		screen.orientation?.addEventListener('change', relevel);
+		const needsAsking =
+			typeof (
+				DeviceOrientationEvent as unknown as { requestPermission?: unknown }
+			).requestPermission === 'function';
+		if (needsAsking)
+			tiltProbe = setTimeout(() => {
+				if (!tilt) el.tilt.hidden = false;
+			}, TILT_PROBE_MS);
+		el.tilt.addEventListener('click', askForTilt);
+	}
+
 	// ---------- loop ----------
 	function frame(now: number) {
 		raf = requestAnimationFrame(frame);
@@ -665,14 +732,20 @@ export function mountGreen(el: GreenElements, opts: GreenOptions): () => void {
 				go(cup.index, cupOnScreen(cup));
 			}
 		} else {
+			if (tilt) {
+				const k = 1 - Math.exp(-TILT_RESPONSE * dt);
+				tilt.x += (tiltTarget.x - tilt.x) * k;
+				tilt.y += (tiltTarget.y - tilt.y) * k;
+			}
 			const cup = stepBall(ball, dt, {
 				cups,
 				follows,
 				pointer,
 				surface: terrain,
+				tilt,
 			});
 			if (cup) sinking = { cup, t: 0 };
-			else if (ball.mode === 'putt') {
+			else if (ball.mode === 'putt' || ball.mode === 'tilt') {
 				// the plane is larger than the screen, so the edge of the screen is the wall
 				const hit = camera.clampToView(ball, 10);
 				if (hit.x) ball.vx *= -0.6;
@@ -696,6 +769,10 @@ export function mountGreen(el: GreenElements, opts: GreenOptions): () => void {
 	return () => {
 		cancelAnimationFrame(raf);
 		clearTimeout(navTimer);
+		clearTimeout(tiltProbe);
+		window.removeEventListener('deviceorientation', onOrientation);
+		screen.orientation?.removeEventListener('change', relevel);
+		el.tilt.removeEventListener('click', askForTilt);
 		resize.disconnect();
 		el.root.removeEventListener('pointerdown', onDown);
 		el.root.removeEventListener('click', onClick);
